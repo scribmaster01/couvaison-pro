@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Point d'encre — Carnet de bord</title>
+<meta name="description" content="Un blog statique écrit à la main, publié sur GitHub Pages. Sans base de données, sans tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ FONDATIONS ============ */
+:root{
+  --paper:#f4efe3; --paper-2:#ece5d2; --ink:#191a1c; --ink-soft:#4a4b4f;
+  --accent:#c93a1d; --gold:#b98a2e; --hair:rgba(25,26,28,.24);
+  --fd:"Fraunces",Georgia,serif; --fb:"Newsreader",Georgia,serif; --fm:"Space Grotesk",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--paper)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:var(--fm);cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
+.sq{display:inline-block;width:9px;height:9px;background:var(--accent);margin-right:.5rem;flex:none}
+body.locked{overflow:hidden}
+
+/* Grain papier */
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Barre de progression de lecture */
+#progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);
+  transform:scaleX(0);transform-origin:left;z-index:80;display:none}
+
+/* ============ MASTHEAD ============ */
+.topline{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  font-family:var(--fm);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:.7rem 0;border-bottom:1px solid var(--ink)}
+.topline .clock{font-variant-numeric:tabular-nums}
+.btn-admin{background:none;border:1px solid var(--ink);padding:.3rem .8rem;font-size:.68rem;
+  letter-spacing:.14em;text-transform:uppercase;transition:.25s}
+.btn-admin:hover{background:var(--ink);color:var(--paper)}
+.mast{padding:2.2rem 0 1.4rem;text-align:center;position:relative}
+.mast .kicker-line{font-family:var(--fm);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.8rem}
+.mast h1{font-family:var(--fd);font-weight:900;font-optical-sizing:auto;
+  font-size:clamp(3rem,10vw,7.2rem);line-height:.95;letter-spacing:-.02em}
+.mast h1 .fleuron{color:var(--accent);font-style:italic;font-weight:600}
+.mast .sub{font-style:italic;color:var(--ink-soft);margin-top:.7rem;font-size:1.05rem}
+.double-rule{border-top:3px solid var(--ink);position:relative;margin-top:1.4rem}
+.double-rule::after{content:"";position:absolute;left:0;right:0;top:5px;border-top:1px solid var(--ink)}
+
+/* Bandeau défilant des rubriques */
+.ticker{border-bottom:1px solid var(--ink);overflow:hidden;white-space:nowrap;font-family:var(--fm);
+  font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+.ticker-track{display:inline-block;padding:.55rem 0;animation:tick 30s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-track b{color:var(--accent);font-weight:500;margin:0 .6rem}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============ UNE (article vedette) ============ */
+.featured{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.5rem,4vw,3.5rem);padding:3.2rem 0 3rem;align-items:center}
+.feat-kicker{font-family:var(--fm);font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;margin-bottom:1.1rem}
+.feat-title{font-family:var(--fd);font-weight:850;font-size:clamp(2.2rem,4.6vw,3.9rem);line-height:1.02;letter-spacing:-.015em}
+.lm .l{display:block;overflow:hidden}
+.lm .l i{display:inline-block;font-style:inherit;transform:translateY(115%);animation:lineUp .9s cubic-bezier(.22,1,.36,1) forwards}
+.lm .l:nth-child(2) i{animation-delay:.1s}.lm .l:nth-child(3) i{animation-delay:.2s}
+@keyframes lineUp{to{transform:translateY(0)}}
+.feat-dek{margin-top:1.2rem;font-size:1.15rem;font-style:italic;color:var(--ink-soft);max-width:46ch}
+.byline{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center;margin-top:1.4rem;
+  font-family:var(--fm);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.chip{border:1px solid var(--ink);padding:.2rem .65rem;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;transition:.25s;display:inline-block}
+a.chip:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.btn-ink{display:inline-flex;align-items:center;gap:.6rem;margin-top:1.6rem;background:var(--ink);color:var(--paper);
+  border:1px solid var(--ink);padding:.75rem 1.5rem;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;transition:.25s}
+.btn-ink .arr{transition:transform .25s}
+.btn-ink:hover{background:var(--accent);border-color:var(--accent)}
+.btn-ink:hover .arr{transform:translateX(5px)}
+.feat-fig{overflow:hidden;position:relative;aspect-ratio:4/3;border:1px solid var(--ink);box-shadow:8px 8px 0 var(--paper-2)}
+.feat-fig img{width:100%;height:100%;object-fit:cover;filter:grayscale(30%) contrast(1.04);animation:kburns 18s ease-in-out infinite alternate;transition:filter .5s}
+.feat-fig:hover img{filter:grayscale(0) contrast(1.02)}
+@keyframes kburns{from{transform:scale(1)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
+.feat-cap{font-family:var(--fm);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:.6rem}
+
+/* ============ SOMMAIRE ============ */
+.section-head{display:flex;align-items:center;gap:1rem;border-top:3px solid var(--ink);padding-top:.8rem;margin:1rem 0 0;
+  font-family:var(--fm);font-size:.78rem;letter-spacing:.24em;text-transform:uppercase}
+.section-head .count{margin-left:auto;color:var(--ink-soft)}
+.index-grid{display:grid;grid-template-columns:1fr 300px;gap:clamp(2rem,4vw,4rem);padding:1.5rem 0 4rem}
+.row{display:grid;grid-template-columns:3.2rem 1fr 108px;gap:1.2rem;align-items:center;
+  padding:1.4rem .8rem;border-bottom:1px solid var(--hair);transition:background .3s;cursor:pointer}
+.row:hover{background:rgba(25,26,28,.045)}
+.row .num{font-family:var(--fd);font-weight:700;font-size:1.5rem;color:var(--hair);transition:color .3s;font-style:italic}
+.row:hover .num{color:var(--accent)}
+.row h3{font-family:var(--fd);font-weight:700;font-size:1.35rem;line-height:1.15}
+.row h3 span{background:linear-gradient(var(--accent),var(--accent)) left 100%/0% 2px no-repeat;transition:background-size .35s}
+.row:hover h3 span{background-size:100% 2px}
+.row .ex{font-size:.95rem;color:var(--ink-soft);font-style:italic;margin-top:.3rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .meta{font-family:var(--fm);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:.5rem}
+.row .thumb{overflow:hidden;aspect-ratio:4/3;border:1px solid var(--hair)}
+.row .thumb img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);transform:scale(1.01);transition:.5s}
+.row:hover .thumb img{filter:grayscale(0);transform:scale(1.07)}
+
+/* ============ COLONNE LATÉRALE ============ */
+.side{position:sticky;top:2rem;align-self:start}
+.side block{display:block;border-top:3px solid var(--ink);padding-top:.7rem;margin-bottom:2rem}
+.side h4{font-family:var(--fm);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center}
+.side p{font-size:.95rem;color:var(--ink-soft)}
+.tagcloud{display:flex;flex-wrap:wrap;gap:.5rem}
+.stat{font-family:var(--fd);font-size:2rem;font-weight:700;line-height:1}
+.stat small{font-family:var(--fm);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-top:.3rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.colophon{font-style:italic;font-size:.88rem;color:var(--ink-soft)}
+
+/* ============ LECTURE D'UN ARTICLE ============ */
+.read{max-width:720px;margin:0 auto;padding:3rem 0 4rem}
+.read .back{font-family:var(--fm);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;display:inline-flex;gap:.5rem;transition:color .25s}
+.read .back:hover{color:var(--accent)}
+.read h1{font-family:var(--fd);font-weight:850;font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;margin:1.2rem 0 1.4rem;letter-spacing:-.01em}
+.read .meta-bar{border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding:.7rem 0;margin-bottom:2rem;
+  display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-family:var(--fm);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.read figure{margin:0 0 2.2rem;overflow:hidden;border:1px solid var(--ink)}
+.read figure img{width:100%;animation:kburns 20s ease-in-out infinite alternate}
+.read figcaption{font-family:var(--fm);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:.6rem .2rem;border-top:1px solid var(--hair);color:var(--ink-soft)}
+.body p{margin-bottom:1.3rem;font-size:1.13rem;line-height:1.75}
+.body>p:first-of-type::first-letter{font-family:var(--fd);font-weight:900;font-size:3.6em;float:left;line-height:.82;padding:.06em .12em 0 0;color:var(--accent)}
+.body h2{font-family:var(--fd);font-weight:750;font-size:1.6rem;margin:2.4rem 0 1rem;border-top:1px solid var(--hair);padding-top:1.6rem}
+.body h3{font-family:var(--fd);font-weight:700;font-size:1.25rem;margin:1.8rem 0 .8rem}
+.body blockquote{border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.5rem;margin:2rem 0;
+  font-family:var(--fd);font-style:italic;font-size:1.35rem;line-height:1.5;color:var(--ink)}
+.body ul,.body ol{margin:0 0 1.3rem 1.4rem;font-size:1.13rem;line-height:1.7}
+.body li{margin-bottom:.4rem}
+.body code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--paper-2);padding:.1em .4em;border:1px solid var(--hair)}
+.body pre{background:var(--ink);color:var(--paper);padding:1.2rem 1.4rem;overflow-x:auto;margin:0 0 1.5rem;font-size:.88rem;line-height:1.6}
+.body pre code{background:none;border:none;color:inherit;padding:0}
+.body a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.body a:hover{background:var(--accent);color:var(--paper)}
+.badge-preview{display:inline-block;background:var(--gold);color:var(--ink);font-family:var(--fm);font-size:.66rem;
+  letter-spacing:.18em;text-transform:uppercase;padding:.35rem .8rem;margin-top:1rem}
+.end-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;border-top:3px solid var(--ink);margin-top:3.5rem;padding-top:1.2rem;
+  font-family:var(--fm);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.end-nav a:hover{color:var(--accent)}
+.end-nav .next{text-align:right}
+
+/* ============ PIED DE PAGE ============ */
+footer{background:var(--ink);color:var(--paper);margin-top:2rem}
+.foot-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:2.5rem;padding:3.5rem 0}
+footer h5{font-family:var(--fm);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem}
+footer p{font-size:.92rem;color:rgba(244,239,227,.75)}
+.foot-brand{font-family:var(--fd);font-weight:900;font-size:1.9rem;line-height:1}
+.foot-brand em{color:var(--accent);font-style:italic}
+.btn-paper{margin-top:1rem;background:transparent;border:1px solid var(--paper);color:var(--paper);
+  padding:.6rem 1.2rem;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;transition:.25s}
+.btn-paper:hover{background:var(--paper);color:var(--ink)}
+kbd{border:1px solid rgba(244,239,227,.4);padding:.1em .45em;font-family:var(--fm);font-size:.8em}
+.foot-bottom{border-top:1px solid rgba(244,239,227,.2);padding:1.1rem 0;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  font-family:var(--fm);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,239,227,.6)}
+
+/* ============ APPARITIONS AU DÉFILEMENT ============ */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ============ PANNEAU DE RÉDACTION ============ */
+#backdrop{position:fixed;inset:0;background:rgba(25,26,28,.45);opacity:0;pointer-events:none;transition:.35s;z-index:90}
+#backdrop.open{opacity:1;pointer-events:auto}
+#admin{position:fixed;top:0;right:0;height:100%;width:min(600px,100%);background:var(--paper);border-left:3px solid var(--ink);
+  z-index:95;transform:translateX(102%);transition:transform .45s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
+#admin.open{transform:none}
+.ad-head{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 1.5rem;border-bottom:3px solid var(--ink)}
+.ad-head h2{font-family:var(--fd);font-weight:800;font-size:1.35rem}
+.ad-close{background:none;border:1px solid var(--ink);width:34px;height:34px;font-size:1rem;transition:.25s}
+.ad-close:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.ad-tabs{display:flex;border-bottom:1px solid var(--ink)}
+.ad-tabs button{flex:1;background:none;border:none;border-right:1px solid var(--hair);padding:.8rem;
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);transition:.2s}
+.ad-tabs button.on{background:var(--ink);color:var(--paper)}
+.ad-body{flex:1;overflow-y:auto;padding:1.5rem}
+.ad-body label{display:block;font-family:var(--fm);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;margin:1.1rem 0 .35rem;color:var(--ink-soft)}
+.ad-body input[type=text],.ad-body input[type=password],.ad-body textarea{width:100%;background:#fff;border:1px solid var(--ink);
+  padding:.65rem .8rem;font-family:var(--fb);font-size:1rem;color:var(--ink)}
+.ad-body textarea{min-height:260px;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;line-height:1.6;resize:vertical}
+.ad-body input:focus,.ad-body textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ad-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ad-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.btn{border:1px solid var(--ink);background:none;padding:.7rem 1.1rem;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;transition:.25s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--accent);border-color:var(--accent)}
+.btn.hot{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.btn.hot:hover{background:var(--ink);border-color:var(--ink)}
+.ad-hint{font-size:.85rem;font-style:italic;color:var(--ink-soft);margin-top:.9rem;border-left:2px solid var(--gold);padding-left:.8rem}
+.banner{display:none;background:var(--paper-2);border:1px solid var(--ink);padding:.9rem 1rem;margin-bottom:1rem;font-size:.9rem}
+.banner.on{display:block}
+.banner b{color:var(--accent)}
+.mng-row{display:flex;align-items:center;gap:.8rem;padding:.8rem 0;border-bottom:1px solid var(--hair)}
+.mng-row .t{flex:1;font-family:var(--fd);font-weight:600;font-size:1rem;line-height:1.2}
+.mng-row .d{font-family:var(--fm);font-size:.62rem;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase}
+.mng-row button{background:none;border:1px solid var(--ink);padding:.3rem .7rem;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;transition:.2s}
+.mng-row button.del:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.mng-row button:hover{background:var(--ink);color:var(--paper)}
+.ad-body details{margin-top:1.6rem;border-top:1px solid var(--ink);padding-top:1rem}
+.ad-body summary{font-family:var(--fm);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.warn{font-size:.82rem;color:var(--ink-soft);margin-top:.6rem}
+
+/* Notifications */
+#toast{position:fixed;left:1.2rem;bottom:1.2rem;z-index:99;background:var(--ink);color:var(--paper);
+  padding:.8rem 1.2rem;font-family:var(--fm);font-size:.78rem;letter-spacing:.06em;border-left:3px solid var(--accent);
+  transform:translateY(140%);transition:transform .4s cubic-bezier(.22,1,.36,1);max-width:320px}
+#toast.show{transform:none}
+#toast.err{border-left-color:var(--gold)}
+
+/* ============ ADAPTATIF ============ */
+@media(max-width:960px){
+  .featured{grid-template-columns:1fr}
+  .index-grid{grid-template-columns:1fr}
+  .side{position:static}
+  .foot-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .row{grid-template-columns:2.4rem 1fr}
+  .row .thumb{display:none}
+  .ad-row{grid-template-columns:1fr}
+}
+
+/* ============ MOUVEMENT RÉDUIT ============ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .lm .l i{transform:none}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap topline">
+    <span id="today">—</span>
+    <span id="edition">Édition n° —</span>
+    <span class="clock" id="clock">00:00:00</span>
+    <button class="btn-admin" id="openAdminTop">✎ Écrire</button>
+  </div>
+  <div class="wrap mast">
+    <p class="kicker-line">Carnet de bord — écriture, web &amp; typographie</p>
+    <h1>Point <span class="fleuron">d'encre</span></h1>
+    <p class="sub">Des notes publiées à la main. Zéro base de données, zéro tracker.</p>
+    <div class="double-rule"></div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+</header>
+
+<main id="view" class="wrap"></main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-brand">Point <em>d'encre</em></div>
+      <p style="margin-top:.8rem">Un blog statique écrit à la main : des fichiers, un navigateur, et c'est tout.</p>
+    </div>
+    <div>
+      <h5>Sous le capot</h5>
+      <p>HTML statique · articles.json comme unique CMS · hébergé sur GitHub Pages · Markdown maison, sans dépendance.</p>
+    </div>
+    <div>
+      <h5>Interface de rédaction</h5>
+      <p>Ouvrez le panneau avec <kbd>Ctrl</kbd> + <kbd>K</kbd> pour écrire, prévisualiser et publier un article.</p>
+      <button class="btn-paper" id="openAdminFoot">Ouvrir le panneau</button>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span id="year"></span> Point d'encre</span>
+    <span>Composé en Fraunces &amp; Newsreader</span>
+    <span>Fait à la main ❦</span>
+  </div>
+</footer>
+
+<!-- ============ PANNEAU DE RÉDACTION ============ -->
+<div id="backdrop"></div>
+<aside id="admin" aria-label="Interface de rédaction">
+  <div class="ad-head">
+    <h2>Atelier</h2>
+    <button class="ad-close" id="closeAdmin" aria-label="Fermer">✕</button>
+  </div>
+  <div class="ad-tabs">
+    <button id="tabWrite" class="on">Rédiger</button>
+    <button id="tabManage">Articles &amp; publication</button>
+  </div>
+  <div class="ad-body">
+
+    <section id="paneWrite">
+      <div class="banner" id="savedBanner">Article ajouté à la liste. <b>Il reste à le publier</b> (onglet « Articles &amp; publication ») : export du JSON ou envoi direct via l'API GitHub.</div>
+      <label for="fTitle">Titre</label>
+      <input type="text" id="fTitle" placeholder="Le titre de l'article">
+      <div class="ad-row">
+        <div><label for="fDate">Date</label><input type="text" id="fDate" placeholder="AAAA-MM-JJ"></div>
+        <div><label for="fTags">Rubriques (séparées par des virgules)</label><input type="text" id="fTags" placeholder="Technique, Humeur"></div>
+      </div>
+      <label for="fExcerpt">Chapeau (résumé affiché dans le sommaire)</label>
+      <input type="text" id="fExcerpt" placeholder="Une ou deux phrases d'accroche.">
+      <label for="fBody">Corps de l'article — Markdown : ## titre, **gras**, *italique*, [lien](url), &gt; citation, - liste, ```code```</label>
+      <textarea id="fBody" placeholder="Écrivez ici…"></textarea>
+      <div class="ad-actions">
+        <button class="btn hot" id="btnSave">Ajouter l'article</button>
+        <button class="btn" id="btnPreview">Aperçu</button>
+        <button class="btn" id="btnClear">Nouveau / effacer</button>
+      </div>
+      <p class="ad-hint" id="draftHint">Le brouillon est conservé localement tant qu'il n'est pas publié : vous pouvez fermer la page sans perdre le texte.</p>
+    </section>
+
+    <section id="paneManage" hidden>
+      <div class="ad-actions" style="margin-top:0">
+        <button class="btn solid" id="btnExport">Exporter articles.json</button>
+        <button class="btn hot" id="btnPublish">Publier sur GitHub</button>
+        <label class="btn" style="display:inline-flex;align-items:center">Importer un JSON
+          <input type="file" id="fileImport" accept=".json" hidden>
+        </label>
+      </div>
+      <p class="ad-hint">Export : téléchargez le fichier puis remplacez-le dans le dépôt (2 clics sur GitHub). Publication directe : envoie le fichier via l'API GitHub — nécessite un jeton ci-dessous.</p>
+      <div id="manageList" style="margin-top:1.2rem"></div>
+      <details>
+        <summary>Réglages GitHub (publication en un clic)</summary>
+        <div class="ad-row">
+          <div><label for="ghOwner">Propriétaire (utilisateur)</label><input type="text" id="ghOwner"></div>
+          <div><label for="ghRepo">Dépôt</label><input type="text" id="ghRepo"></div>
+        </div>
+        <div class="ad-row">
+          <div><label for="ghBranch">Branche</label><input type="text" id="ghBranch" value="main"></div>
+          <div><label for="ghToken">Jeton fine-grained</label><input type="password" id="ghToken" placeholder="github_pat_…"></div>
+        </div>
+        <p class="warn">Créez un jeton <b>fine-grained</b> (Settings → Developer settings) limité à ce seul dépôt, droit « Contents : Read &amp; write », avec date d'expiration. Il est stocké uniquement dans votre navigateur et n'est envoyé qu'à api.github.com. Analyse froide : toute personne utilisant ce navigateur peut le lire — c'est acceptable pour un blog personnel, pas pour un compte sensible.</p>
+      </details>
+    </section>
+
+  </div>
+</aside>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ================================================================
+   POINT D'ENCRE — moteur de blog statique, zéro dépendance.
+   Données : articles.json (source de vérité) — secours : démo intégrée.
+   ================================================================ */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---- Articles de démonstration (utilisés si articles.json est
+       inaccessible, ex. ouverture en file://). En ligne, le JSON
+       du dépôt les remplace automatiquement. ---- */
+const SAMPLES = [
+{slug:"publier-sur-github-pages",title:"Publier sur GitHub Pages : analyse froide d'un hébergement gratuit",date:"2026-08-11",author:"Vous",tags:["Technique","Web"],seed:"github-pages-serveur",
+excerpt:"Ce que GitHub Pages sait faire, ce qu'il ne saura jamais faire, et pourquoi c'est suffisant pour un blog.",
+body:`GitHub Pages est souvent présenté comme un jouet. Analyse faite, c'est surtout un hébergement d'une fiabilité redoutable pour tout ce qui est statique — et un blog, quoi qu'on en dise, est un objet statique.
+
+## Ce que vous obtenez gratuitement
+
+- Un certificat HTTPS géré sans intervention
+- Un déploiement par simple *commit*
+- Une disponibilité que peu d'hébergeurs payants garantissent
+
+> La contrainte n'est pas une limite : c'est un cadre de conception.
+
+## Ce qu'il ne faut pas lui demander
+
+Pas de PHP, pas de base de données, pas de traitement serveur. Chaque page est servie telle quelle, comme un livre posé sur une table. C'est précisément la raison pour laquelle ce blog range ses articles dans un unique fichier \`articles.json\`, lu par le navigateur.
+
+Le jour où vous avez besoin de plus — commentaires, recherche plein texte côté serveur — il est temps de regarder ailleurs. Pas avant.`},
+
+{slug:"un-seul-fichier-html",title:"Pourquoi ce blog tient dans un seul fichier HTML",date:"2026-08-02",author:"Vous",tags:["Technique"],seed:"fichier-html-unique",
+excerpt:"Un choix technique qui est aussi une position esthétique : tout tenir dans sa tête d'un seul regard.",
+body:`Il y a une satisfaction particulière à ouvrir un fichier et à tout voir : les styles, la structure, la logique. Pas de *build*, pas de dépendances, pas de version à surveiller.
+
+## Ce que ça change concrètement
+
+1. La sauvegarde tient en une copie de fichier
+2. La migration se fait par glisser-déposer
+3. L'audit de sécurité prend trente secondes
+
+## Tester en local
+
+Ouvrir le fichier directement fonctionne, mais le navigateur bloque alors le chargement de \`articles.json\`. Un mini-serveur suffit :
+
+\`\`\`
+python3 -m http.server 8000
+\`\`\`
+
+Puis ouvrez \`http://localhost:8000\`. En ligne sur GitHub Pages, tout fonctionne tel quel.
+
+Le web moderne a ses cathédrales ; je préfère les cabanes bien charpentées.`},
+
+{slug:"retour-des-empattements",title:"Le retour des empattements",date:"2026-07-21",author:"Vous",tags:["Design","Typographie"],seed:"specimen-typographique",
+excerpt:"Longtemps cantonnées au papier, les polices à empattements reconquièrent les écrans — et ce n'est pas une nostalgie.",
+body:`Pendant quinze ans, le sans-serif a régné sur le web au nom d'une lisibilité que les écrans d'aujourd'hui rendent caduque. Les résolutions ont rattrapé le papier ; les empattements reviennent.
+
+> Une police n'est pas un vêtement : c'est une voix. On ne choisit pas une voix pour décorer, mais pour dire quelque chose.
+
+Le phénomène n'a rien d'anecdotique. Les caractères à empattements variables — dont le *Fraunces* utilisé pour les titres de ce carnet — permettent des graisses expressives jadis réservées à la photocomposition.
+
+Un détail ? Non. La typographie est la première interface d'un texte : avant de lire, on *voit* lire.`},
+
+{slug:"eloge-de-la-lenteur",title:"Éloge de la lenteur numérique",date:"2026-06-30",author:"Vous",tags:["Lectures","Humeur"],seed:"lecture-lente-cahier",
+excerpt:"Contre le flux permanent : tenir un carnet, publier quand c'est prêt, relire le lendemain.",
+body:`Il existe une vitesse naturelle de la pensée, et elle est lente. Les outils que nous choisissons devraient la respecter plutôt que la corriger.
+
+Tenir un blog statique, c'est accepter cette lenteur : écrire dans un fichier, relire le lendemain, corriger une virgule, publier quand c'est prêt — pas quand l'algorithme réclame.
+
+Ce n'est pas de la nostalgie. C'est une hygiène.
+
+Le flux donne l'illusion de penser ; le carnet en donne la preuve. L'un se consomme, l'autre s'accumule. Je préfère accumuler.`},
+
+{slug:"markdown-compromis-raisonnable",title:"Le Markdown, ce compromis raisonnable",date:"2026-06-12",author:"Vous",tags:["Technique","Écriture"],seed:"notes-markdown-encre",
+excerpt:"Ni traitement de texte, ni code pur : la notation minimale qui laisse l'esprit sur le texte.",
+body:`Le Markdown n'est pas un langage de mise en forme. C'est une discipline de lisibilité : le fichier brut doit rester agréable à lire, même sans rendu.
+
+## Le minimum vital
+
+Voici ce que ce blog reconnaît, et c'est largement suffisant :
+
+- Titres : \`#\`, \`##\`, \`###\`
+- Gras \`**ainsi**\`, italique \`*ainsi*\`
+- Liens \`[texte](adresse)\` et images \`![alt](adresse)\`
+- Citations avec \`>\` et blocs de code avec trois accents graves
+
+Tout le reste — tableaux, notes de bas de page — se fait en HTML direct, puisque le HTML reste autorisé dans un fichier Markdown. Un compromis, oui ; mais un compromis *raisonnable*, c'est-à-dire stable depuis vingt ans.`}
+];
+
+/* ---- État ---- */
+let articles = [];
+let editingSlug = null;
+let previewSlug = null;
+let ghBusy = false;
+const SORT = () => articles.sort((a,b)=> b.date.localeCompare(a.date));
+
+/* ---- Utilitaires ---- */
+const slugify = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const words = t => (t||'').split(/\s+/).filter(Boolean).length;
+const readTime = t => Math.max(1, Math.round(words(t)/200));
+const fmtDate = d => { try{ return new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T12:00:00')); }catch(e){ return d; } };
+function b64(str){ const bytes = new TextEncoder().encode(str); let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin); }
+
+/* ---- Mini Markdown ---- */
+function inline(s){
+  return s
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,'<img src="$2" alt="$1" loading="lazy">')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g,'<em>$1</em>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>');
+}
+function md(src){
+  const L = esc(src||'').split('\n'); const out=[]; let i=0;
+  const para = buf => { if(buf.length) out.push('<p>'+inline(buf.join(' '))+'</p>'); return []; };
+  let buf=[];
+  while(i<L.length){
+    const l=L[i];
+    if(/^```/.test(l)){ buf=para(buf); const c=[]; i++; while(i<L.length && !/^```/.test(L[i])){c.push(L[i]);i++;} out.push('<pre><code>'+c.join('\n')+'</code></pre>'); i++; continue; }
+    if(/^\s*$/.test(l)){ buf=para(buf); i++; continue; }
+    let m;
+    if(m=l.match(/^(#{1,3})\s+(.*)/)){ buf=para(buf); const n=m[1].length; out.push('<h'+n+'>'+inline(m[2])+'</h'+n+'>'); i++; continue; }
+    if(/^&gt;\s?/.test(l)){ buf=para(buf); const q=[]; while(i<L.length && /^&gt;/.test(L[i])){q.push(L[i].replace(/^&gt;\s?/,''));i++;} out.push('<blockquote><p>'+inline(q.join(' '))+'</p></blockquote>'); continue; }
+    if(/^[-*]\s+/.test(l)){ buf=para(buf); const it=[]; while(i<L.length && /^[-*]\s+/.test(L[i])){it.push('<li>'+inline(L[i].replace(/^[-*]\s+/,''))+'</li>');i++;} out.push('<ul>'+it.join('')+'</ul>'); continue; }
+    if(/^\d+\.\s+/.test(l)){ buf=para(buf); const it=[]; while(i<L.length && /^\d+\.\s+/.test(L[i])){it.push('<li>'+inline(L[i].replace(/^\d+\.\s+/,''))+'</li>');i++;} out.push('<ol>'+it.join('')+'</ol>'); continue; }
+    buf.push(l); i++;
+  }
+  para(buf); return out.join('\n');
+}
+
+/* ---- Effets ---- */
+function scramble(el){
+  const t = el.dataset.text || el.textContent; el.dataset.text = t;
+  if(REDUCED){ el.textContent = t; return; }
+  const g='▓▒░#%§@ÉÀ0123456789'; let f=0; const total=Math.max(16,t.length*1.6);
+  clearInterval(el._sc);
+  el._sc=setInterval(()=>{ f++; const done=Math.floor(f/total*t.length);
+    el.textContent = t.slice(0,done)+[...t.slice(done)].map(c=>c===' '?' ':g[Math.random()*g.length|0]).join('');
+    if(done>=t.length){ clearInterval(el._sc); el.textContent=t; } },28);
+}
+function lineMask(title){
+  const ws=title.split(' '); const n=Math.min(3,Math.max(1,Math.ceil(ws.length/3)));
+  const per=Math.ceil(ws.length/n); let h='';
+  for(let i=0;i<n;i++) h+='<span class="l"><i>'+ws.slice(i*per,(i+1)*per).join(' ')+'</i></span>';
+  return h;
+}
+function observeReveals(){
+  const els=document.querySelectorAll('.rv:not(.in)');
+  if(REDUCED){ els.forEach(e=>e.classList.add('in')); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12});
+  els.forEach(e=>io.observe(e));
+}
+function afterRender(){
+  document.querySelectorAll('[data-scramble]:not([data-done])').forEach(el=>{
+    el.dataset.done=1;
+    const io=new IntersectionObserver(es=>es.forEach(x=>{ if(x.isIntersecting){ scramble(el); io.disconnect(); } }),{threshold:.4});
+    io.observe(el);
+  });
+  observeReveals();
+}
+
+/* ---- Données ---- */
+async function loadData(){
+  try{
+    const r = await fetch('articles.json?v='+Date.now());
+    if(!r.ok) throw 0;
+    const j = await r.json();
+    if(Array.isArray(j) && j.length){ articles = j; SORT(); renderTicker(); if(!location.hash.includes('/article/')) renderHome(); }
+  }catch(e){ /* file:// ou fichier absent : la démo intégrée prend le relais */ }
+}
+
+/* ---- Rendu : UNE + SOMMAIRE ---- */
+function renderTicker(){
+  const counts={}; articles.forEach(a=>(a.tags||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
+  const items = Object.entries(counts).map(([t,n])=>t+' <b>✦</b> '+n+' article'+(n>1?'s':'');
+  items.push('Au sommaire <b>✦</b> '+articles.length+' textes');
+  const s = items.join(' &nbsp;&nbsp; ');
+  $('#ticker').innerHTML = '<span>'+s+'&nbsp;&nbsp;&nbsp;&nbsp;</span><span>'+s+'&nbsp;&nbsp;&nbsp;&nbsp;</span>';
+}
+function renderHome(){
+  $('#progress').style.display='none';
+  const lead = articles[0]; const rest = articles.slice(1);
+  if(!lead){ $('#view').innerHTML='<p style="padding:4rem 0">Aucun article pour l\u2019instant. Ouvrez l\u2019atelier (Ctrl+K).</p>'; return; }
+  const rows = rest.map((a,i)=>`
+    <article class="row rv" style="transition-delay:${i*60}ms" data-href="#/article/${a.slug}" tabindex="0" role="link" aria-label="${esc(a.title)}">
+      <span class="num">${String(i+2).padStart(2,'0')}</span>
+      <div>
+        <h3><span>${esc(a.title)}</span></h3>
+        <p class="ex">${esc(a.excerpt||'')}</p>
+        <p class="meta">${fmtDate(a.date)} · ${readTime(a.body)} min · ${(a.tags||[]).map(t=>esc(t)).join(' / ')}</p>
+      </div>
+      <div class="thumb"><img src="https://picsum.photos/seed/${esc(a.seed||a.slug)}/360/270" alt="" loading="lazy"></div>
+    </article>`).join('');
+  const counts={}; articles.forEach(a=>(a.tags||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
+  const totalWords = articles.reduce((s,a)=>s+words(a.body),0);
+  $('#view').innerHTML = `
+  <section class="featured">
+    <div>
+      <p class="feat-kicker"><span class="sq"></span><span data-scramble>À la une — ${esc((lead.tags||[])[0]||'Carnet')}</span></p>
+      <h2 class="feat-title lm">${lineMask(esc(lead.title))}</h2>
+      <p class="feat-dek">${esc(lead.excerpt||'')}</p>
+      <div class="byline">
+        <span>${fmtDate(lead.date)}</span><span>·</span><span>${readTime(lead.body)} min de lecture</span><span>·</span><span>${esc(lead.author||'—')}</span>
+      </div>
+      <a class="btn-ink" href="#/article/${lead.slug}">Lire l'article <span class="arr">→</span></a>
+    </div>
+    <div>
+      <div class="feat-fig"><img src="https://picsum.photos/seed/${esc(lead.seed||lead.slug)}/900/675" alt="${esc(lead.title)}"></div>
+      <p class="feat-cap">fig. 01 — ${esc(lead.title)}</p>
+    </div>
+  </section>
+  ${rest.length?`
+  <section>
+    <div class="section-head"><span class="sq"></span><span data-scramble>Dans ce numéro</span><span class="count">${rest.length} article${rest.length>1?'s':''}</span></div>
+    ${rows}
+  </section>`:''}
+  <section class="index-grid" style="grid-template-columns:1fr 300px;padding-top:2.5rem">
+    <div></div>
+    <aside class="side rv">
+      <block>
+        <h4><span class="sq"></span>À propos</h4>
+        <p>Carnet personnel écrit à la main : analyses, notes techniques et lectures. Aucune base de données — les articles vivent dans un simple fichier.</p>
+      </block>
+      <block>
+        <h4><span class="sq"></span>Rubriques</h4>
+        <div class="tagcloud">${Object.entries(counts).map(([t,n])=>`<span class="chip">${esc(t)} (${n})</span>`).join('')}</div>
+      </block>
+      <block>
+        <h4><span class="sq"></span>En chiffres</h4>
+        <div class="stats">
+          <div class="stat">${articles.length}<small>articles</small></div>
+          <div class="stat">${(totalWords/1000).toFixed(1)}k<small>mots écrits</small></div>
+        </div>
+      </block>
+      <block><p class="colophon">Colophon — composé en Fraunces pour les titres, Newsreader pour le texte, Space Grotesk pour l'appareil. Publié sur GitHub Pages.</p></block>
+    </aside>
+  </section>`;
+  afterRender();
+}
+
+/* ---- Rendu : ARTICLE ---- */
+function renderArticle(slug){
+  let a = articles.find(x=>x.slug===slug); let isPreview=false;
+  if(!a && slug==='__preview__'){ a=collectForm(); isPreview=true; }
+  if(!a){ location.hash='#/'; return; }
+  $('#progress').style.display='block'; $('#progress').style.transform='scaleX(0)';
+  const idx = articles.findIndex(x=>x.slug===a.slug);
+  const prev = idx>-1 ? articles[idx+1] : null;
+  const next = idx>0 ? articles[idx-1] : null;
+  $('#view').innerHTML = `
+  <article class="read">
+    <a class="back" href="#/">← Tous les articles</a>
+    <p class="feat-kicker" style="margin-top:1.4rem"><span class="sq"></span><span data-scramble>${esc((a.tags||[])[0]||'Carnet')}</span></p>
+    <h1 tabindex="-1">${esc(a.title)}</h1>
+    ${isPreview?'<span class="badge-preview">Aperçu — non publié</span>':''}
+    <div class="meta-bar">
+      <span>${fmtDate(a.date)}</span><span>${readTime(a.body)} min de lecture</span><span>${esc(a.author||'—')}</span>
+      <span style="margin-left:auto">${(a.tags||[]).map(t=>esc(t)).join(' · ')}</span>
+    </div>
+    <figure>
+      <img src="https://picsum.photos/seed/${esc(a.seed||a.slug||'apercu')}/1200/750" alt="${esc(a.title)}">
+      <figcaption>fig. — ${esc(a.title)}</figcaption>
+    </figure>
+    <div class="body">${md(a.body)}</div>
+    <nav class="end-nav">
+      <a href="#/">← Sommaire</a>
+      ${prev?`<a href="#/article/${prev.slug}">Précédent : ${esc(prev.title)}</a>`:'<span></span>'}
+      ${next?`<a class="next" href="#/article/${next.slug}">Suivant : ${esc(next.title)} →</a>`:'<span></span>'}
+    </nav>
+  </article>`;
+  afterRender();
+  if(!isPreview) window.scrollTo(0,0);
+  const h=$('#view h1'); if(h) h.focus({preventScroll:true});
+}
+
+/* ---- Routage ---- */
+function route(){
+  const h = location.hash;
+  if(h.includes('/article/')){ previewSlug=null; renderArticle(decodeURIComponent(h.split('/article/')[1])); }
+  else renderHome();
+}
+addEventListener('hashchange',route);
+
+/* ---- Barre de progression ---- */
+addEventListener('scroll',()=>{
+  if(!location.hash.includes('/article/')) return;
+  const d=document.documentElement;
+  const p=d.scrollTop/((d.scrollHeight-d.clientHeight)||1);
+  $('#progress').style.transform=`scaleX(${p})`;
+},{passive:true});
+
+/* ---- Horloge & dates ---- */
+$('#today').textContent = new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+$('#year').textContent = new Date().getFullYear();
+setInterval(()=>{ $('#clock').textContent = new Date().toLocaleTimeString('fr-FR'); },1000);
+
+/* =================== INTERFACE DE RÉDACTION =================== */
+const admin=$('#admin'), backdrop=$('#backdrop');
+function openAdmin(){ admin.classList.add('open'); backdrop.classList.add('open'); document.body.classList.add('locked'); renderManage(); }
+function closeAdmin(){ admin.classList.remove('open'); backdrop.classList.remove('open'); document.body.classList.remove('locked'); }
+backdrop.addEventListener('click',closeAdmin);
+$('#closeAdmin').addEventListener('click',closeAdmin);
+$('#openAdminTop').addEventListener('click',openAdmin);
+$('#openAdminFoot').addEventListener('click',openAdmin);
+addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); admin.classList.contains('open')?closeAdmin():openAdmin(); }
+  if(e.key==='Escape') closeAdmin();
+});
+function switchTab(w){
+  $('#tabWrite').classList.toggle('on',w); $('#tabManage').classList.toggle('on',!w);
+  $('#paneWrite').hidden=!w; $('#paneManage').hidden=w;
+  if(!w) renderManage();
+}
+$('#tabWrite').addEventListener('click',()=>switchTab(true));
+$('#tabManage').addEventListener('click',()=>switchTab(false));
+
+/* ---- Formulaire & brouillon local ---- */
+function collectForm(){
+  const title=$('#fTitle').value.trim();
+  const body=$('#fBody').value;
+  return { slug: editingSlug || slugify(title)||'sans-titre',
+    title, date: $('#fDate').value.trim()||new Date().toISOString().slice(0,10),
+    author:'Vous',
+    tags: $('#fTags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    excerpt: $('#fExcerpt').value.trim(), body,
+    seed: slugify(title).slice(0,40)||'article' };
+}
+function fillForm(a){
+  $('#fTitle').value=a.title||''; $('#fDate').value=a.date||new Date().toISOString().slice(0,10);
+  $('#fTags').value=(a.tags||[]).join(', '); $('#fExcerpt').value=a.excerpt||''; $('#fBody').value=a.body||'';
+  editingSlug=a.slug||null;
+  $('#btnSave').textContent = editingSlug?'Mettre à jour l\u2019article':'Ajouter l\u2019article';
+}
+function saveDraft(){ try{ localStorage.setItem('bpe_draft',JSON.stringify(collectForm())); }catch(e){} }
+['fTitle','fDate','fTags','fExcerpt','fBody'].forEach(id=>$('#'+id).addEventListener('input',saveDraft));
+(function restoreDraft(){ try{
+  const d=JSON.parse(localStorage.getItem('bpe_draft'));
+  if(d && (d.title||d.body)) fillForm(d);
+  else $('#fDate').value=new Date().toISOString().slice(0,10);
+}catch(e){ $('#fDate').value=new Date().toISOString().slice(0,10); } })();
+
+$('#btnClear').addEventListener('click',()=>{
+  if(!confirm('Effacer le formulaire ?')) return;
+  localStorage.removeItem('bpe_draft'); editingSlug=null;
+  fillForm({date:new Date().toISOString().slice(0,10)});
+});
+
+/* ---- Ajouter / mettre à jour ---- */
+$('#btnSave').addEventListener('click',()=>{
+  const a=collectForm();
+  if(!a.title){ toast('Donnez un titre à l\u2019article','err'); return; }
+  const i=articles.findIndex(x=>x.slug===a.slug);
+  if(i>-1) articles[i]=a; else articles.unshift(a);
+  SORT(); renderTicker();
+  localStorage.removeItem('bpe_draft');
+  editingSlug=a.slug; fillForm(a);
+  $('#savedBanner').classList.add('on');
+  if(!location.hash.includes('/article/')) renderHome();
+  toast(editingSlug===a.slug&&i>-1?'Article mis à jour ✓':'Article ajouté ✓ — reste à publier');
+});
+
+/* ---- Aperçu ---- */
+$('#btnPreview').addEventListener('click',()=>{
+  const a=collectForm(); if(!a.title&&!a.body){ toast('Rien à prévisualiser','err'); return; }
+  closeAdmin(); location.hash='#/article/__preview__';
+  if(location.hash==='#/article/__preview__') renderArticle('__preview__');
+});
+
+/* ---- Gestion des articles ---- */
+function renderManage(){
+  $('#manageList').innerHTML = SORT().map(a=>`
+    <div class="mng-row">
+      <div class="t" style="flex:1">${esc(a.title)}<div class="d">${fmtDate(a.date)}</div></div>
+      <button data-edit="${a.slug}">Modifier</button>
+      <button class="del" data-del="${a.slug}">Suppr.</button>
+    </div>`).join('');
+  $('#manageList').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    const a=articles.find(x=>x.slug===b.dataset.edit); fillForm(a); switchTab(true);
+  }));
+  $('#manageList').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    if(!confirm('Supprimer définitivement cet article ?')) return;
+    articles = articles.filter(x=>x.slug!==b.dataset.del);
+    SORT(); renderTicker(); renderManage(); if(!location.hash.includes('/article/')) renderHome();
+    toast('Article supprimé');
+  }));
+}
+
+/* ---- Export / import du JSON ---- */
+$('#btnExport').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(SORT()&&articles,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=u; a.download='articles.json'; a.click(); URL.revokeObjectURL(u);
+  toast('articles.json téléchargé — remplacez-le dans le dépôt GitHub');
+});
+$('#fileImport').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{
+    const j=JSON.parse(rd.result);
+    if(!Array.isArray(j)) throw 0;
+    articles=j; SORT(); renderTicker(); renderManage(); renderHome();
+    toast('Import réussi : '+articles.length+' articles');
+  }catch(err){ toast('Fichier invalide','err'); } };
+  rd.readAsText(f); e.target.value='';
+});
+
+/* ---- Publication via l'API GitHub ---- */
+const SKEY='bpe_settings';
+function loadSettings(){ try{ return JSON.parse(localStorage.getItem(SKEY))||{}; }catch(e){ return {}; } }
+(function initSettings(){
+  const s=loadSettings();
+  $('#ghOwner').value=s.owner||''; $('#ghRepo').value=s.repo||'';
+  $('#ghBranch').value=s.branch||'main'; $('#ghToken').value=s.token||'';
+})();
+['ghOwner','ghRepo','ghBranch','ghToken'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+  localStorage.setItem(SKEY,JSON.stringify({owner:$('#ghOwner').value.trim(),repo:$('#ghRepo').value.trim(),branch:$('#ghBranch').value.trim()||'main',token:$('#ghToken').value.trim()}));
+  toast('Réglages enregistrés (localement)');
+}));
+async function gh(url,opts={}){
+  const s=loadSettings();
+  return fetch(url,{...opts,headers:{Authorization:'Bearer '+s.token,Accept:'application/vnd.github+json',...(opts.headers||{})}});
+}
+$('#btnPublish').addEventListener('click',async()=>{
+  if(ghBusy) return;
+  const s=loadSettings();
+  if(!s.owner||!s.repo||!s.token){ toast('Complétez les réglages GitHub ci-dessous','err'); return; }
+  ghBusy=true; toast('Publication en cours…');
+  try{
+    const get=await gh(`https://api.github.com/repos/${s.owner}/${s.repo}/contents/articles.json?ref=${encodeURIComponent(s.branch)}`);
+    let sha=null;
+    if(get.ok) sha=(await get.json()).sha;
+    else if(get.status!==404) throw new Error('HTTP '+get.status+' — vérifiez jeton et droits (Contents : Read & write).');
+    const body={ message:'Publication — '+new Date().toLocaleString('fr-FR'), content:b64(JSON.stringify(SORT()&&articles,null,2)), branch:s.branch };
+    if(sha) body.sha=sha;
+    const put=await gh(`https://api.github.com/repos/${s.owner}/${s.repo}/contents/articles.json`,{method:'PUT',body:JSON.stringify(body)});
+    if(put.ok) toast('Publié ✓ GitHub Pages se met à jour en ~1 minute');
+    else{ const e=await put.json().catch(()=>({})); throw new Error(e.message||('HTTP '+put.status)); }
+  }catch(err){ toast('Échec : '+err.message,'err'); }
+  ghBusy=false;
+});
+
+/* ---- Notifications ---- */
+let toastTimer;
+function toast(msg,type){
+  const t=$('#toast'); t.textContent=msg; t.className='show'+(type==='err'?' err':'');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.className='',4000);
+}
+
+/* ---- Navigation clavier sur les lignes du sommaire ---- */
+document.addEventListener('click',e=>{
+  const r=e.target.closest('.row[data-href]'); if(r) location.hash=r.dataset.href;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ const r=e.target.closest?.('.row[data-href]'); if(r) location.hash=r.dataset.href; }
+});
+
+/* ---- Démarrage ---- */
+articles=SAMPLES.slice(); SORT();
+$('#edition').textContent='Édition n° '+(articles.length+47);
+renderTicker(); route(); loadData();
+</script>
+</body>
+</html>

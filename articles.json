@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "publier-sur-github-pages",
+    "title": "Publier sur GitHub Pages : analyse froide d'un hébergement gratuit",
+    "date": "2026-08-11",
+    "author": "Vous",
+    "tags": ["Technique", "Web"],
+    "seed": "github-pages-serveur",
+    "excerpt": "Ce que GitHub Pages sait faire, ce qu'il ne saura jamais faire, et pourquoi c'est suffisant pour un blog.",
+    "body": "GitHub Pages est souvent présenté comme un jouet. Analyse faite, c'est surtout un hébergement d'une fiabilité redoutable pour tout ce qui est statique — et un blog, quoi qu'on en dise, est un objet statique.\n\n## Ce que vous obtenez gratuitement\n\n- Un certificat HTTPS géré sans intervention\n- Un déploiement par simple *commit*\n- Une disponibilité que peu d'hébergeurs payants garantissent\n\n> La contrainte n'est pas une limite : c'est un cadre de conception.\n\n## Ce qu'il ne faut pas lui demander\n\nPas de PHP, pas de base de données, pas de traitement serveur. Chaque page est servie telle quelle, comme un livre posé sur une table. C'est précisément la raison pour laquelle ce blog range ses articles dans un unique fichier `articles.json`, lu par le navigateur.\n\nLe jour où vous avez besoin de plus — commentaires, recherche plein texte côté serveur — il est temps de regarder ailleurs. Pas avant."
+  },
+  {
+    "slug": "un-seul-fichier-html",
+    "title": "Pourquoi ce blog tient dans un seul fichier HTML",
+    "date": "2026-08-02",
+    "author": "Vous",
+    "tags": ["Technique"],
+    "seed": "fichier-html-unique",
+    "excerpt": "Un choix technique qui est aussi une position esthétique : tout tenir dans sa tête d'un seul regard.",
+    "body": "Il y a une satisfaction particulière à ouvrir un fichier et à tout voir : les styles, la structure, la logique. Pas de *build*, pas de dépendances, pas de version à surveiller.\n\n## Ce que ça change concrètement\n\n1. La sauvegarde tient en une copie de fichier\n2. La migration se fait par glisser-déposer\n3. L'audit de sécurité prend trente secondes\n\n## Tester en local\n\nOuvrir le fichier directement fonctionne, mais le navigateur bloque alors le chargement de `articles.json`. Un mini-serveur suffit :\n\n```\npython3 -m http.server 8000\n```\n\nPuis ouvrez `http://localhost:8000`. En ligne sur GitHub Pages, tout fonctionne tel quel.\n\nLe web moderne a ses cathédrales ; je préfère les cabanes bien charpentées."
+  },
+  {
+    "slug": "retour-des-empattements",
+    "title": "Le retour des empattements",
+    "date": "2026-07-21",
+    "author": "Vous",
+    "tags": ["Design", "Typographie"],
+    "seed": "specimen-typographique",
+    "excerpt": "Longtemps cantonnées au papier, les polices à empattements reconquièrent les écrans — et ce n'est pas une nostalgie.",
+    "body": "Pendant quinze ans, le sans-serif a régné sur le web au nom d'une lisibilité que les écrans d'aujourd'hui rendent caduque. Les résolutions ont rattrapé le papier ; les empattements reviennent.\n\n> Une police n'est pas un vêtement : c'est une voix. On ne choisit pas une voix pour décorer, mais pour dire quelque chose.\n\nLe phénomène n'a rien d'anecdotique. Les caractères à empattements variables — dont le *Fraunces* utilisé pour les titres de ce carnet — permettent des graisses expressives jadis réservées à la photocomposition.\n\nUn détail ? Non. La typographie est la première interface d'un texte : avant de lire, on *voit* lire."
+  },
+  {
+    "slug": "eloge-de-la-lenteur",
+    "title": "Éloge de la lenteur numérique",
+    "date": "2026-06-30",
+    "author": "Vous",
+    "tags": ["Lectures", "Humeur"],
+    "seed": "lecture-lente-cahier",
+    "excerpt": "Contre le flux permanent : tenir un carnet, publier quand c'est prêt, relire le lendemain.",
+    "body": "Il existe une vitesse naturelle de la pensée, et elle est lente. Les outils que nous choisissons devraient la respecter plutôt que la corriger.\n\nTenir un blog statique, c'est accepter cette lenteur : écrire dans un fichier, relire le lendemain, corriger une virgule, publier quand c'est prêt — pas quand l'algorithme réclame.\n\nCe n'est pas de la nostalgie. C'est une hygiène.\n\nLe flux donne l'illusion de penser ; le carnet en donne la preuve. L'un se consomme, l'autre s'accumule. Je préfère accumuler."
+  },
+  {
+    "slug": "markdown-compromis-raisonnable",
+    "title": "Le Markdown, ce compromis raisonnable",
+    "date": "2026-06-12",
+    "author": "Vous",
+    "tags": ["Technique", "Écriture"],
+    "seed": "notes-markdown-encre",
+    "excerpt": "Ni traitement de texte, ni code pur : la notation minimale qui laisse l'esprit sur le texte.",
+    "body": "Le Markdown n'est pas un langage de mise en forme. C'est une discipline de lisibilité : le fichier brut doit rester agréable à lire, même sans rendu.\n\n## Le minimum vital\n\nVoici ce que ce blog reconnaît, et c'est largement suffisant :\n\n- Titres : `#`, `##`, `###`\n- Gras `**ainsi**`, italique `*ainsi*`\n- Liens `[texte](adresse)` et images `![alt](adresse)`\n- Citations avec `>` et blocs de code avec trois accents graves\n\nTout le reste — tableaux, notes de bas de page — se fait en HTML direct, puisque le HTML reste autorisé dans un fichier Markdown. Un compromis, oui ; mais un compromis *raisonnable*, c'est-à-dire stable depuis vingt ans."
+  }
+]
